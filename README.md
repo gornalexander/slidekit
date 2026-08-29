@@ -9,6 +9,44 @@ the errors are invisible until someone looks. Here the geometry lives in four
 constants, the ways of getting it wrong are not expressible, and three small
 scripts measure what the eye cannot.
 
+## Layout at a glance
+
+Every number below is read out of `slidekit.sty` by
+`make_layout_diagrams.py`, so the pictures cannot drift away from the package.
+Re-run it after changing a constant.
+
+### The frame
+
+![frame anatomy](docs/layout-frame.png)
+
+The page is 455.2 × 256.1 pt, the text block 398.3 × 230.4 pt. What a titled
+frame can actually hold is `\skBodyHeight` = 193.5 pt, found by bisection:
+0.84 compiles clean, 0.86 overflows by 1.65 pt.
+
+### The column slots
+
+![column slots](docs/layout-slots.png)
+
+Three slots, one gutter. The widths are derived from `\skGutter` and always
+sum to `\textwidth` minus one gutter, so the separation is identical on every
+frame — no hand-picked 0.52/0.44 on one slide and 0.56/0.4 on the next.
+
+### Figure above a takeaway
+
+![figure and takeaway](docs/layout-figtakeaway.png)
+
+`\skfigtakeaway` measures the takeaway with `\ht`/`\dp` and hands the figure
+whatever is left, so a three-line takeaway shrinks the figure rather than
+pushing it off the bottom of the slide.
+
+### Type
+
+![type scale](docs/type-scale.png)
+
+Headings in Helvetica Neue, body and data in IBM Plex Sans and Mono. Figures
+are authored at their slot's physical size, so LaTeX never rescales them and
+9 pt in matplotlib is 9 pt on the projected slide.
+
 ## The four constants
 
 All in `slidekit.sty`, all applied deck-wide:
@@ -89,9 +127,10 @@ nothing else.
 ## The tools
 
 ```
-python check_slides.py main.tex     # overfull boxes, mapped to frames
-python measure_gap.py main.pdf      # takeaway box to footer, per page
-python measure_gutter.py main.pdf   # the white channel between columns
+python check_slides.py main.tex        # overfull boxes, mapped to frames
+python measure_gap.py main.pdf         # takeaway box to footer, per page
+python measure_gutter.py main.pdf      # the white channel between columns
+python make_layout_diagrams.py         # regenerate the pictures above
 ```
 
 `check_slides.py` exits non-zero when it finds a defect, so it can gate a
