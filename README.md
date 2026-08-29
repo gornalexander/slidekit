@@ -126,9 +126,11 @@ figures, before and after: 3 overfull boxes (one of 998 pt) against 0.
 takeaways of one to five lines — 14 frames, zero defects. `demo.tex` shows
 figures authored at slot size through `skslots.py`.
 
-Compile from inside `example/` (`slidekit.sty` is symlinked there):
+The rendered PDFs are committed, so the before/after is visible without a
+LaTeX install. To rebuild from inside `example/`:
 
 ```
+ln -sf ../slidekit.sty slidekit.sty
 xelatex demo.tex && python ../check_slides.py demo.tex
 ```
 

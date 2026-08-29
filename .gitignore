@@ -21,8 +21,8 @@ example/slidekit.sty
 btp-deck/slidekit.sty
 btp-deck/figures
 
-# PDFs are build products; the .tex and the input PNGs regenerate them
+# the deck PDF is a 6 MB build product; the example PDFs are kept on purpose,
+# they are the before/after evidence and save a reader a LaTeX install
 btp-deck/main.pdf
-example/*.pdf
 
 .DS_Store
