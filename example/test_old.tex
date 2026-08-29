@@ -1,0 +1,29 @@
+% Reproduces the CURRENT pattern: free geometry, width-only figures.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,sectionpage=none,numbering=none]{metropolis}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{graphicx}
+\begin{document}
+
+\begin{frame}{Tall figure, width-constrained only}
+  \centering
+  \includegraphics[width=\textwidth]{tall.png}
+\end{frame}
+
+\begin{frame}{Square figure, width-constrained only}
+  \centering
+  \includegraphics[width=0.92\textwidth]{square.png}
+\end{frame}
+
+\begin{frame}{Two columns, hand-picked widths}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth]{tall.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      Some supporting text on the right hand side of the slide.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

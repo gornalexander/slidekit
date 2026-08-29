@@ -1,0 +1,28 @@
+# LaTeX build products
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# rendered pages, produced on demand by pdftoppm
+*-[0-9][0-9].png
+*-[0-9].png
+
+# the corrected BTP deck: CERN talk content, kept local, not published
+btp-deck/
+
+# convenience symlinks, recreated by the instructions in README.md
+example/slidekit.sty
+btp-deck/slidekit.sty
+btp-deck/figures
+
+# PDFs are build products; the .tex and the input PNGs regenerate them
+btp-deck/main.pdf
+example/*.pdf
+
+.DS_Store

@@ -1,0 +1,36 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,sectionpage=none,numbering=none]{metropolis}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{tikz}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{131C26}
+\definecolor{accent}{HTML}{0033A0}
+\newcommand{\takeaway}[1]{%
+  \vfill\begin{center}%
+  \begin{tikzpicture}
+    \node[text width=0.9\textwidth, align=left, inner xsep=1em, inner ysep=5pt,
+          font=\small, text=ink] (tk) {#1};
+    \draw[accent, line width=2.2pt] (tk.north west) -- (tk.south west);
+  \end{tikzpicture}%
+  \end{center}}
+\usepackage{slidekit}
+\begin{document}
+
+\begin{frame}{The beamlet does not fit the reference optics}
+  \skfigtakeaway{fig_full.png}{The beamlet oscillates about the core with a
+    growing offset downstream of the splitters, so a single optics cannot
+    serve both without an additional degree of freedom in the transfer line.}
+\end{frame}
+
+\begin{frame}{Both families converge once the constraint is shared}
+  \skwidenarrow[c]{\skfig{fig_wide.png}}{%
+    \textbf{What to see.}\par\vspace{6pt}
+    Core and beamlet are forced to the same $x$ at the BDF target;
+    the residual offset falls below the alignment tolerance.}
+\end{frame}
+
+\begin{frame}{Two slots, one rhythm}
+  \skhalves[c]{\skfig{fig_half.png}}{\skfig{fig_half.png}}
+\end{frame}
+
+\end{document}

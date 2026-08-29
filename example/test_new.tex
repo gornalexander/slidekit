@@ -1,0 +1,30 @@
+% Same three slides, same images, expressed through slidekit slots.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,sectionpage=none,numbering=none]{metropolis}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{slidekit}
+\begin{document}
+
+\begin{frame}{Tall figure, both axes constrained}
+  \skfigalone{tall.png}
+\end{frame}
+
+\begin{frame}{Square figure, both axes constrained}
+  \skfigalone{square.png}
+\end{frame}
+
+\begin{frame}{Two columns from the fixed slot}
+  \skwidenarrow{\skfig{tall.png}}%
+              {Some supporting text on the right hand side of the slide.}
+\end{frame}
+
+\begin{frame}{Wide figure in the same slot}
+  \skwidenarrow[c]{\skfig{wide.png}}%
+                  {The same slot absorbs a 4:1 figure without any change.}
+\end{frame}
+
+\begin{frame}{Two figures compared}
+  \sktwofigs{tall.png}{wide.png}
+\end{frame}
+
+\end{document}

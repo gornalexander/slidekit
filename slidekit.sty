@@ -1,0 +1,172 @@
+% =====================================================================
+% slidekit -- layout contract for the CERN-modern beamer deck
+% ---------------------------------------------------------------------
+% Replaces per-slide geometry guesses with a closed set of slots, so a
+% deck cannot drift into a different layout on every frame.
+%
+% Load after the theme:  \usepackage{slidekit}
+%
+% Calibrated against aspectratio=169, 11pt, metropolis:
+%   paper 455.24 x 256.07 pt, text 398.34 x 230.40 pt, and a titled
+%   frame body that holds 0.84\textheight (0.86 overflows by 1.6 pt).
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{slidekit}[2026/08/28 v1.1 layout contract]
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{etoolbox}
+
+% Deck palette, only if the preamble has not already defined it.
+\providecolor{ink}{HTML}{131C26}
+\providecolor{accent}{HTML}{0033A0}
+
+% ---------------------------------------------------------------------
+% The only place geometry is defined.
+%
+% \skGutter is the single knob for horizontal separation: the column
+% widths are derived from it and always sum to \textwidth minus one
+% gutter, so the \hfill between two columns is exactly \skGutter on
+% every frame. Change it and all two-column slides move together.
+% The wide/narrow split is 60/40 of what the gutter leaves.
+% ---------------------------------------------------------------------
+\newlength{\skGutter}       % horizontal separation between columns
+\newlength{\skColWide}
+\newlength{\skColNarrow}
+\newlength{\skColHalf}
+\newlength{\skBodyHeight}   % usable height inside a titled frame
+\newlength{\skGap}          % breathing space between figure and takeaway
+\newlength{\skFootGap}      % takeaway bottom edge to the footer, fixed
+\newlength{\skItemSep}      % vertical separation between list items
+\AtBeginDocument{%
+  \setlength{\skItemSep}{4pt}%
+  \setlength{\skGutter}{0.05\textwidth}%
+  \setlength{\skColHalf}{\dimexpr(\textwidth-\skGutter)/2\relax}%
+  \setlength{\skColWide}{0.6\dimexpr\textwidth-\skGutter\relax}%
+  \setlength{\skColNarrow}{\dimexpr\textwidth-\skGutter-\skColWide\relax}%
+  \setlength{\skBodyHeight}{0.84\textheight}%
+  \setlength{\skGap}{8pt}%
+  \setlength{\skFootGap}{8pt}}
+
+% ---------------------------------------------------------------------
+% List spacing.
+% Both documented routes fail here: \AtBeginEnvironment{itemize} runs
+% before \list installs the parameters, and beamer's
+% "itemize/enumerate body begin" template fires before it too (checked
+% with \typeout — the hooks run, then \list overwrites \itemsep back to
+% metropolis's 3pt). Appending to \itemize puts the assignment after its
+% \list call, where it survives. Do NOT patch \list itself: beamer builds
+% columns and blocks on it, and doing so wrecked the deck (288 errors).
+% A \setlength written after \begin{itemize} still wins, which is how the
+% dense slides keep their tighter spacing.
+% ---------------------------------------------------------------------
+\apptocmd{\itemize}{\setlength{\itemsep}{\skItemSep}}{}{%
+  \PackageWarning{slidekit}{could not patch \string\itemize; spacing unchanged}}
+\apptocmd{\enumerate}{\setlength{\itemsep}{\skItemSep}}{}{%
+  \PackageWarning{slidekit}{could not patch \string\enumerate; spacing unchanged}}
+
+% ---------------------------------------------------------------------
+% \skfig[<height>]{<file>}
+% Constrained on BOTH axes with keepaspectratio, so the image is fitted
+% into its box whatever its aspect ratio: overflow is not expressible.
+% \linewidth makes it adapt to whichever column it is placed in.
+% ---------------------------------------------------------------------
+% \makebox, not a bare \includegraphics: with keepaspectratio a figure whose
+% HEIGHT is the binding constraint comes out narrower than \linewidth and
+% would sit flush left in its column. The box centres it. A figure too wide
+% for the column still reports an overfull hbox, as it should.
+\newcommand{\skfig}[2][\skBodyHeight]{%
+  \makebox[\linewidth]{%
+    \includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}}}
+
+% Centre a box on its own line. Used only inside \vbox{\offinterlineskip
+% ...}: the center environment and ordinary interline glue add a point or
+% two that \ht/\dp cannot see, which is exactly what makes a measured
+% layout overflow by "just" 1.18 pt.
+% \hfil, not \hss: \hss shrinks infinitely and would silently swallow a
+% too-wide box instead of letting the compiler report it.
+\newcommand{\sk@centre}[1]{\hbox to\linewidth{\hfil#1\hfil}}
+
+% Figure alone on the slide, using the whole body.
+\newcommand{\skfigalone}[1]{%
+  \vbox{\offinterlineskip\sk@centre{\skfig[\skBodyHeight]{#1}}}}
+
+% ---------------------------------------------------------------------
+% Takeaway, as a measurable box (the deck's \takeaway wraps itself in
+% \vfill, which cannot be measured).
+% ---------------------------------------------------------------------
+% The deck's own \takeaway sets text width=0.9\textwidth and then adds
+% inner xsep on top, so the node ends up 11.25 pt wider than the text
+% block and hangs past the right margin on every slide that uses it.
+% Here the padding is subtracted from the text width instead, in absolute
+% units so it does not drift with the ambient font size.
+\newlength{\sk@tkwidth}
+\newcommand{\sktakeawaybox}[1]{%
+  \setlength{\sk@tkwidth}{\linewidth}%
+  \addtolength{\sk@tkwidth}{-22.2pt}%  2 x inner xsep (10pt) + rule (2.2pt)
+  \begin{tikzpicture}
+    \node[text width=\sk@tkwidth, align=left, inner xsep=10pt, inner ysep=5pt,
+          font=\small, text=ink] (tk) {#1};
+    \draw[accent, line width=2.2pt] (tk.north west) -- (tk.south west);
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------------
+% \skfigtakeaway{<file>}{<takeaway text>}
+% Measures the takeaway and gives the figure exactly what is left, so a
+% three-line takeaway shrinks the figure instead of pushing it off the
+% slide. No tuning constant to get wrong.
+% ---------------------------------------------------------------------
+\newsavebox{\sk@tkbox}
+\newlength{\sk@figh}
+\newcommand{\skfigtakeaway}[2]{%
+  \sbox{\sk@tkbox}{\sktakeawaybox{#2}}%
+  \setlength{\sk@figh}{\skBodyHeight}%
+  \addtolength{\sk@figh}{-\ht\sk@tkbox}%
+  \addtolength{\sk@figh}{-\dp\sk@tkbox}%
+  \addtolength{\sk@figh}{-\skGap}%
+  \addtolength{\sk@figh}{-\skFootGap}%
+  \vbox{\offinterlineskip\sk@centre{\skfig[\sk@figh]{#1}}}%
+  \vfill
+  \vbox{\offinterlineskip\sk@centre{\usebox{\sk@tkbox}}}%
+  \vspace*{\skFootGap}}
+
+% ---------------------------------------------------------------------
+% \sktakeawaybottom{<text>}
+% Pins the takeaway to the bottom of the frame with a FIXED gap to the
+% footer. The deck's own \takeaway put stretchable glue *below* the box,
+% so the box floated: measured over the 27 Aug deck the gap ranged from
+% 8 to 66 pt. Any \vfill in the frame body sits above this and so cannot
+% affect the gap. \vspace* because trailing glue would be discarded.
+% ---------------------------------------------------------------------
+\newcommand{\sktakeawaybottom}[1]{%
+  \vfill
+  \sk@centre{\sktakeawaybox{#1}}%
+  \vspace*{\skFootGap}}
+
+% ---------------------------------------------------------------------
+% Column slots. The optional argument is the beamer column alignment
+% (T top-aligned, c centred); T is the default.
+% ---------------------------------------------------------------------
+\newcommand{\skwidenarrow}[3][T]{%
+  \begin{columns}[#1,onlytextwidth]%
+    \begin{column}{\skColWide}#2\end{column}\hfill
+    \begin{column}{\skColNarrow}#3\end{column}%
+  \end{columns}}
+
+\newcommand{\sknarrowwide}[3][T]{%
+  \begin{columns}[#1,onlytextwidth]%
+    \begin{column}{\skColNarrow}#2\end{column}\hfill
+    \begin{column}{\skColWide}#3\end{column}%
+  \end{columns}}
+
+\newcommand{\skhalves}[3][T]{%
+  \begin{columns}[#1,onlytextwidth]%
+    \begin{column}{\skColHalf}#2\end{column}\hfill
+    \begin{column}{\skColHalf}#3\end{column}%
+  \end{columns}}
+
+% Two figures side by side, both in the same box.
+\newcommand{\sktwofigs}[2]{%
+  \skhalves[c]{\skfig[\skBodyHeight]{#1}}{\skfig[\skBodyHeight]{#2}}}
+
+\endinput

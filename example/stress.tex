@@ -1,0 +1,44 @@
+% Stress test: every slot, every aspect ratio, takeaways of 1 to 5 lines.
+% A clean compile means overflow is not reachable through the slots.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,sectionpage=none,numbering=none]{metropolis}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{slidekit}
+\begin{document}
+
+\newcommand{\tkone}{One short line.}
+\newcommand{\tktwo}{The beamlet oscillates about the core with a growing
+  offset downstream of the splitters, so one optics cannot serve both.}
+\newcommand{\tkthree}{The beamlet oscillates about the core with a growing
+  offset downstream of the splitters, so a single optics cannot serve both
+  families without an extra degree of freedom somewhere in the line.}
+\newcommand{\tkfive}{The beamlet oscillates about the core with a growing
+  offset downstream of the splitters, so a single optics cannot serve both
+  families without an extra degree of freedom somewhere in the transfer
+  line; the rematch therefore adds two quadrupole knobs in TT24 and one
+  vertical bump at T4, which is what the next section quantifies in detail.}
+
+\begin{frame}{Tall figure, one-line takeaway}\skfigtakeaway{tall.png}{\tkone}\end{frame}
+\begin{frame}{Tall figure, five-line takeaway}\skfigtakeaway{tall.png}{\tkfive}\end{frame}
+\begin{frame}{Wide figure, one-line takeaway}\skfigtakeaway{wide.png}{\tkone}\end{frame}
+\begin{frame}{Wide figure, five-line takeaway}\skfigtakeaway{wide.png}{\tkfive}\end{frame}
+\begin{frame}{Square figure, three-line takeaway}\skfigtakeaway{square.png}{\tkthree}\end{frame}
+\begin{frame}{Square figure, two-line takeaway}\skfigtakeaway{square.png}{\tktwo}\end{frame}
+
+\begin{frame}{Figure alone, tall}\skfigalone{tall.png}\end{frame}
+\begin{frame}{Figure alone, wide}\skfigalone{wide.png}\end{frame}
+\begin{frame}{Figure alone, square}\skfigalone{square.png}\end{frame}
+
+\begin{frame}{Wide/narrow, tall figure}
+  \skwidenarrow[c]{\skfig{tall.png}}{Supporting text in the narrow column.}
+\end{frame}
+\begin{frame}{Wide/narrow, wide figure}
+  \skwidenarrow[c]{\skfig{wide.png}}{Supporting text in the narrow column.}
+\end{frame}
+\begin{frame}{Narrow/wide, square figure}
+  \sknarrowwide[c]{Supporting text in the narrow column.}{\skfig{square.png}}
+\end{frame}
+\begin{frame}{Two figures compared}\sktwofigs{tall.png}{wide.png}\end{frame}
+\begin{frame}{Two figures compared, same aspect}\sktwofigs{square.png}{square.png}\end{frame}
+
+\end{document}

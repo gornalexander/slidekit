@@ -1,0 +1,39 @@
+# Typography and palette matched to the CERN-modern beamer deck.
+# Sizes are in points and are NOT rescaled, because figures are authored
+# at their slot's physical size (see skslots.py). Body text on the slide
+# is 11 pt, so 9 pt labels sit one step below it, as they should.
+
+font.size:          9
+axes.titlesize:     10
+axes.labelsize:     9
+xtick.labelsize:    8
+ytick.labelsize:    8
+legend.fontsize:    8
+figure.titlesize:   10
+
+# Ink colours from the deck palette: ink #131C26, body #3C4854,
+# muted #6B7783, accent #0033A0.
+text.color:         131C26
+axes.labelcolor:    3C4854
+axes.edgecolor:     6B7783
+xtick.color:        6B7783
+ytick.color:        6B7783
+axes.prop_cycle:    cycler('color', ['0033A0', 'C1443C', '2E8B57', 'B8860B', '6B3FA0', '00808B'])
+
+# Restrained frame: two spines, light grid, no box.
+axes.spines.top:    False
+axes.spines.right:  False
+axes.grid:          True
+grid.color:         DDE1E6
+grid.linewidth:     0.6
+axes.axisbelow:     True
+
+lines.linewidth:    1.6
+lines.markersize:   4
+legend.frameon:     False
+
+figure.facecolor:   white
+savefig.facecolor:  white
+savefig.bbox:       standard
+savefig.dpi:        300
+figure.constrained_layout.use: True
